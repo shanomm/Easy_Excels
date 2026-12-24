@@ -3,8 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#f4f6f4" />
-    <title>Easy Excels — Project workspace</title>
+    <title>Easy Excels</title>
     <link rel="stylesheet" href="styles.css" />
     <script
       src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"
@@ -12,183 +11,117 @@
     <script src="app.js" defer></script>
   </head>
   <body>
-    <main class="app-shell">
-      <aside class="sidebar">
-        <a class="brand" href="#" aria-label="Easy Excels home">
-          <span class="brand-mark">e</span>
-          <span>easy excels</span>
-        </a>
-
-        <div class="side-label">WORKSPACE</div>
-        <button class="nav-item active">
-          <span class="nav-icon">▦</span>
-          Project data
+    <header class="page-header">
+      <h1>Easy Excels</h1>
+      <div class="workbook-actions">
+        <label class="title-row-option">
+          <input id="title-row-toggle" type="checkbox" checked />
+          First row has title
+        </label>
+        <label class="button">
+          Open workbook <kbd>Ctrl O</kbd>
+          <input
+            id="file-input"
+            type="file"
+            accept=".xlsx,.xls,.xlsm,.csv"
+            aria-keyshortcuts="Control+O Meta+O"
+          />
+        </label>
+        <button
+          class="button"
+          id="export-button"
+          type="button"
+          aria-keyshortcuts="Control+S Meta+S"
+          disabled
+        >
+          Export workbook <kbd>Ctrl S</kbd>
         </button>
+      </div>
+    </header>
 
-        <div class="sidebar-bottom">
-          <div class="avatar">E</div>
-          <div>
-            <strong>Local workspace</strong>
-            <small>Your files stay on this device</small>
-          </div>
-          <span class="status-dot"></span>
+    <main>
+      <div class="project-heading">
+        <h2 id="project-title">Northstar renovation</h2>
+      </div>
+
+      <nav class="mode-switch" aria-label="View mode">
+        <button
+          id="excel-mode"
+          type="button"
+          aria-pressed="true"
+          aria-keyshortcuts="Alt+1"
+        >
+          Excel <kbd>Alt 1</kbd>
+        </button>
+        <button
+          id="easy-mode"
+          type="button"
+          aria-pressed="false"
+          aria-keyshortcuts="Alt+2"
+        >
+          Easy <kbd>Alt 2</kbd>
+        </button>
+      </nav>
+
+      <div class="sheet-navigation">
+        <div class="sheet-tabs" id="sheet-tabs" role="tablist" aria-label="Worksheets"></div>
+        <span class="keyboard-hint"><kbd>←</kbd> <kbd>→</kbd> Switch worksheets</span>
+      </div>
+
+      <section id="excel-panel" aria-label="Excel mode">
+        <div class="table-scroll">
+          <table id="data-table" aria-label="Editable worksheet">
+            <thead></thead>
+            <tbody></tbody>
+          </table>
         </div>
-      </aside>
+        <p id="table-count" class="table-count"></p>
+      </section>
 
-      <section class="main-panel">
-        <header class="topbar">
-          <div class="crumb">
-            <span>Workspace</span>
-            <span class="slash">/</span>
-            <strong id="crumb-name">Project data</strong>
-          </div>
-          <div class="top-actions">
-            <span class="local-badge"><i></i> Stored locally</span>
-            <button class="icon-button" title="Help" aria-label="Help">?</button>
-          </div>
-        </header>
+      <section id="easy-panel" aria-label="Easy mode" hidden>
+        <form id="query-form" class="query-controls">
+          <label>
+            Filter rows
+            <input
+              id="search-input"
+              type="search"
+              placeholder="Search values"
+            />
+          </label>
+          <label>
+            Group by
+            <select id="group-column">
+              <option value="">No grouping</option>
+            </select>
+          </label>
+          <label>
+            Summarize
+            <select id="aggregate-column">
+              <option value="">Choose a column</option>
+            </select>
+          </label>
+          <label>
+            Operation
+            <select id="aggregate-function">
+              <option value="sum">Sum</option>
+              <option value="average">Average</option>
+              <option value="count">Count</option>
+            </select>
+          </label>
+          <button
+            id="run-group"
+            class="button"
+            type="submit"
+            aria-keyshortcuts="Control+Enter Meta+Enter"
+          >
+            Run query <kbd>Ctrl Enter</kbd>
+          </button>
+        </form>
 
-        <div class="content">
-          <section class="page-heading">
-            <div>
-              <div class="eyebrow">YOUR PROJECT WORKSPACE</div>
-              <h1 id="project-title">Project data</h1>
-              <p id="project-subtitle">
-                Open an Excel workbook or try the sample project.
-              </p>
-            </div>
-            <div class="heading-actions">
-              <label class="button secondary upload-button">
-                ↥ <span>Open Excel file</span>
-                <input
-                  type="file"
-                  id="file-input"
-                  accept=".xlsx,.xls,.xlsm,.csv"
-                />
-              </label>
-              <button class="button primary" id="export-button" disabled>
-                ↓ <span>Export workbook</span>
-              </button>
-            </div>
-          </section>
-
-          <section class="stats-row" aria-label="Project summary">
-            <div class="stat-card">
-              <div class="stat-icon green">▤</div>
-              <div>
-                <span class="stat-label">ROWS</span>
-                <strong id="row-stat">—</strong>
-              </div>
-            </div>
-            <div class="stat-card">
-              <div class="stat-icon blue">▥</div>
-              <div>
-                <span class="stat-label">COLUMNS</span>
-                <strong id="column-stat">—</strong>
-              </div>
-            </div>
-            <div class="stat-card">
-              <div class="stat-icon amber">⚑</div>
-              <div>
-                <span class="stat-label">DATA WARNINGS</span>
-                <strong id="warning-stat">—</strong>
-              </div>
-            </div>
-            <div class="stat-note">
-              <span class="spark">✦</span>
-              A clearer view of your project data.
-            </div>
-          </section>
-
-          <section class="data-card">
-            <div class="card-header">
-              <div>
-                <h2>Data table</h2>
-                <p>Review, edit, and explore your worksheet.</p>
-              </div>
-              <div class="card-tools">
-                <div class="search-wrap">
-                  <span>⌕</span>
-                  <input
-                    id="search-input"
-                    type="search"
-                    placeholder="Search this sheet…"
-                    aria-label="Search this sheet"
-                  />
-                </div>
-                <button class="button small secondary" id="add-row">
-                  ＋ Add row
-                </button>
-              </div>
-            </div>
-
-            <div
-              class="sheet-tabs"
-              id="sheet-tabs"
-              role="tablist"
-              aria-label="Worksheets"
-            ></div>
-
-            <div class="toolbar">
-              <div class="toolbar-left">
-                <span class="toolbar-title">Explore data</span>
-                <select id="group-column" aria-label="Group by column">
-                  <option value="">Group by…</option>
-                </select>
-                <span class="toolbar-word">and</span>
-                <select id="aggregate-column" aria-label="Summarize column">
-                  <option value="">Summarize…</option>
-                </select>
-                <select id="aggregate-function" aria-label="Summary function">
-                  <option value="sum">Sum</option>
-                  <option value="average">Average</option>
-                  <option value="count">Count</option>
-                </select>
-                <button id="run-group" class="button small primary">
-                  Show summary
-                </button>
-              </div>
-              <button id="clear-group" class="text-button" hidden>
-                Clear summary
-              </button>
-            </div>
-
-            <div id="group-results" class="group-results" hidden></div>
-
-            <div class="table-scroll">
-              <table id="data-table">
-                <thead></thead>
-                <tbody></tbody>
-              </table>
-              <div class="empty-state" id="empty-state" hidden>
-                <div>▤</div>
-                <strong>No matching rows</strong>
-                <span>Try another search term or clear your search.</span>
-              </div>
-            </div>
-
-            <div class="table-footer">
-              <span id="table-count">Open a workbook to see your data</span>
-              <span>Changes are included when you export</span>
-            </div>
-          </section>
-
-          <section class="warning-card" id="warning-card" hidden>
-            <div class="warning-heading">
-              <span class="warning-symbol">!</span>
-              <div>
-                <h2>Data checks</h2>
-                <p>These are suggestions only. You can keep editing the data.</p>
-              </div>
-              <span id="warning-count" class="warning-count"></span>
-            </div>
-            <div id="warning-list" class="warning-list"></div>
-          </section>
-
-          <footer>
-            Easy Excels <span>·</span> Simple project data, all in one place
-          </footer>
+        <div class="table-scroll">
+          <table id="output-table" aria-label="Query output"></table>
         </div>
+        <p id="output-count" class="table-count"></p>
       </section>
     </main>
 
